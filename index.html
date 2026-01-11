@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dollar Buy & Sell</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Segoe UI, sans-serif;
+    background:#0b141a;
+    color:#fff;
+}
+h1{text-align:center;color:#00d1b2}
+
+.container{max-width:1100px;margin:auto;padding:20px}
+
+/* PLATFORM */
+.platforms{display:flex;gap:15px;justify-content:center;flex-wrap:wrap}
+.platform{
+    background:#111c24;padding:15px;width:140px;
+    text-align:center;border-radius:16px;
+    cursor:pointer;border:2px solid transparent
+}
+.platform.active{border-color:#00d1b2}
+.platform img{width:40px}
+
+/* GRID */
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:20px;margin-top:25px
+}
+.card{
+    background:#111c24;
+    border-radius:18px;
+    padding:20px;
+}
+.amount{font-size:26px;color:#00d1b2;font-weight:bold}
+.buy{
+    margin-top:15px;padding:12px;
+    background:#00d1b2;color:#000;
+    text-align:center;border-radius:10px;
+    cursor:pointer;font-weight:bold
+}
+
+/* MODAL */
+.modal{
+    position:fixed;inset:0;
+    background:rgba(0,0,0,.6);
+    display:none;align-items:center;justify-content:center;
+    z-index:99;
+}
+.modal-box{
+    background:#111c24;
+    width:95%;max-width:420px;
+    padding:20px;border-radius:18px
+}
+.modal h3{text-align:center;color:#00d1b2}
+.modal p{text-align:center;color:#ccc}
+
+input,button{
+    width:100%;padding:10px;margin:8px 0;
+    border:none;border-radius:8px
+}
+button{background:#00d1b2;font-weight:bold}
+
+/* PAYMENT */
+.payments{margin-top:10px}
+.pay-btn{
+    background:#1c2b36;
+    display:flex;align-items:center;
+    gap:10px;padding:10px;
+    border-radius:10px;
+    cursor:pointer;margin-bottom:5px
+}
+.paylogo{width:26px}
+.number{
+    display:flex;align-items:center;
+    justify-content:space-between;
+    background:#0b141a;
+    padding:8px 10px;
+    border-radius:8px;
+    margin-bottom:10px
+}
+.copy{
+    background:#00d1b2;color:#000;
+    padding:4px 8px;
+    border-radius:6px;
+    font-size:12px;
+    cursor:pointer
+}
+
+/* SUPPORT */
+.support{
+    position:fixed;bottom:20px;right:20px;
+    background:#00d1b2;
+    width:60px;height:60px;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:26px;color:#000;cursor:pointer;
+    z-index:100;
+}
+.support-box{
+    position:fixed;bottom:90px;right:20px;
+    background:#111c24;
+    padding:15px;border-radius:14px;
+    display:none;width:240px
+}
+.support-box a{
+    color:#00d1b2;
+    text-decoration:none;
+    display:block;margin:6px 0
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h1>💲 Dollar Buy & Sell Platform</h1>
+
+<div class="platforms">
+<div class="platform active" onclick="load('binance',this)">
+<img src="https://cryptologos.cc/logos/binance-coin-bnb-logo.png"><br>Binance
+</div>
+<div class="platform" onclick="load('paypal',this)">
+<img src="https://www.paypalobjects.com/webstatic/icon/pp258.png"><br>PayPal
+</div>
+<div class="platform" onclick="load('payoneer',this)">
+<img src="https://upload.wikimedia.org/wikipedia/commons/7/7e/Payoneer_logo.png"><br>Payoneer
+</div>
+</div>
+
+<div id="list" class="grid"></div>
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal" onclick="closeModal(event)">
+<div class="modal-box">
+
+<h3 id="title"></h3>
+<p id="banglaText"></p>
+
+<div class="payments" id="payments">
+
+<div class="pay-btn">
+<img class="paylogo" src="https://upload.wikimedia.org/wikipedia/commons/8/89/BKash_Logo.svg">
+bKash Personal
+</div>
+<div class="number">
+<span>01831825338</span>
+<span class="copy" onclick="copyText('01831825338')">Copy</span>
+</div>
+
+<div class="pay-btn">
+<img class="paylogo" src="https://upload.wikimedia.org/wikipedia/commons/4/45/Nagad_Logo.png">
+Nagad Personal
+</div>
+<div class="number">
+<span>01820345289</span>
+<span class="copy" onclick="copyText('01820345289')">Copy</span>
+</div>
+
+</div>
+
+<button onclick="hidePayment()">📷 Scan Done</button>
+
+<input placeholder="Transaction ID">
+<input type="file">
+<input id="wallet" placeholder="Wallet ID">
+
+<button onclick="confirmOrder()">Confirm Order</button>
+</div>
+</div>
+
+<!-- SUPPORT -->
+<div class="support" onclick="toggleSupport()">💬</div>
+<div class="support-box" id="supportBox">
+<a href="https://t.me/dollarsellbd09" target="_blank">📢 Official Telegram</a>
+<a href="tel:01831825338">📞 Customer Support</a>
+</div>
+
+<script>
+const rate={binance:114,paypal:110,payoneer:112};
+let current="binance";
+
+function load(t,el){
+current=t;
+document.querySelectorAll('.platform').forEach(p=>p.classList.remove('active'));
+el.classList.add('active');
+list.innerHTML="";
+for(let i=5;i<=100;i+=5){
+list.innerHTML+=`
+<div class="card">
+<div class="amount">$${i}</div>
+<div>৳ ${i*rate[t]}</div>
+<div class="buy" onclick="openModal(${i})">Buy Now</div>
+</div>`;
+}
+}
+
+function openModal(d){
+modal.style.display="flex";
+payments.style.display="block";
+const taka=d*rate[current];
+title.innerText=`$${d} = ৳ ${taka}`;
+banglaText.innerText=`আপনি ৳ ${taka} সেন্ড মানি করুন`;
+
+wallet.placeholder =
+current=="binance"?"Binance ID":
+current=="paypal"?"PayPal Email":
+"Payoneer ID / Email";
+}
+
+function hidePayment(){
+payments.style.display="none";
+}
+
+function closeModal(e){
+if(e.target.id==="modal"){
+modal.style.display="none";
+}
+}
+
+function copyText(t){
+navigator.clipboard.writeText(t);
+alert("নাম্বার কপি হয়েছে ✔");
+}
+
+function confirmOrder(){
+alert("✅ আপনার অর্ডারটি কনফার্ম হয়েছে\nদয়া করে অপেক্ষা করুন");
+modal.style.display="none";
+}
+
+function toggleSupport(){
+supportBox.style.display =
+supportBox.style.display=="block"?"none":"block";
+}
+
+load('binance',document.querySelector('.platform'));
+</script>
+
+</body>
+  </html>
